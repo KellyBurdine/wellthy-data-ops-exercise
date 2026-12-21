@@ -10,6 +10,8 @@ getent group sftpdata >/dev/null || groupadd sftpdata
 id acme >/dev/null 2>&1 || useradd --no-create-home --shell /usr/sbin/nologin -G sftpdata acme
 # Wellthy's own ops login: SFTP only, sees all client folders
 id wellthy-ops >/dev/null 2>&1 || useradd --no-create-home --shell /usr/sbin/nologin -G sftpdata wellthy-ops
+# The codespace user browses the "bucket" in the file browser, like the S3 console
+id vscode >/dev/null 2>&1 && usermod -aG sftpdata vscode
 
 mkdir -p /srv/sftp/acme/inbound /srv/sftp/acme/outbound
 chown root:root /srv/sftp /srv/sftp/acme

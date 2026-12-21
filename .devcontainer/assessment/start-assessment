@@ -25,11 +25,8 @@ sudo cp "$tmp"/sftp_inbound/* /srv/sftp/acme/inbound/
 sudo chown acme:sftpdata /srv/sftp/acme/inbound/*
 sudo chmod 664 /srv/sftp/acme/inbound/*
 
-# Your own Wellthy SFTP login (like the credential you'd get on day one)
-sudo cp "$tmp"/your_sftp_login/wellthy_ops.pub /etc/ssh/authorized_keys/wellthy-ops
-sudo chmod 644 /etc/ssh/authorized_keys/wellthy-ops
-mkdir -p ~/.ssh && chmod 700 ~/.ssh
-install -m 600 "$tmp"/your_sftp_login/wellthy_ops ~/.ssh/wellthy_ops
+# Show the SFTP storage as a folder in the file browser (like the S3 bucket in AWS)
+ln -sfn /srv/sftp "$ws/sftp-bucket"
 
 mkdir -p "$dest"
 cp -r "$tmp"/TICKETS.md "$tmp"/Wellthy_SFTP_Eligibility_File_Guide.md "$tmp"/FINDINGS.md \
