@@ -1,0 +1,16 @@
+{
+  "name": "Wellthy Data Ops Assessment",
+  "build": { "dockerfile": "Dockerfile" },
+  "hostRequirements": { "cpus": 2 },
+  "postStartCommand": "sudo /usr/local/lib/assessment/start-services.sh",
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] },
+    "vscode": {
+      "settings": {
+        "files.autoGuessEncoding": false,
+        "workbench.startupEditor": "none",
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}
