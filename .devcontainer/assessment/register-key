@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Stand-in for the SFTP admin console: registers a client's PUBLIC key for an SFTP user.
+# Usage: register-key <sftp-username> <path-to-public-key>
+set -uo pipefail
+
+fail() { echo "❌ $*" >&2; exit 1; }
+
+[[ $# -eq 2 ]] || fail "Usage: register-key <sftp-username> <path-to-public-key>"
+user="$1"; keyfile="$2"
+
+[[ "$user" == "acme" ]] || fail "Unknown SFTP user '$user'. Check the ticket for the right username."
+[[ -f "$keyfile" ]] || fail "File not found: $keyfile"
+
+if grep -q "PRIVATE KEY" "$keyfile"; then
+  cat >&2 <<'EOF'
+🛑 STOP: that file is a PRIVATE key.
+   Private keys must never be shared, uploaded or registered anywhere.
+   Only the PUBLIC key (usually the file ending in .pub) gets registered.
+EOF
+  exit 3
+fi
+
+info=$(ssh-keygen -l -f "$keyfile" 2>/dev/null) \
+  || fail "That doesn't look like an SSH public key. (Public keys usually end in .pub and start with 'ssh-rsa'.)"
+
+bits=$(awk '{print $1}' <<<"$info")
+type=$(awk '{print $NF}' <<<"$info" | tr -d '()')
+
+if [[ "$type" != "RSA" ]]; then
+  fail "Rejected: this is a $type key. Wellthy's SFTP server only accepts RSA keys (see the Eligibility File Guide)."
+fi
+if (( bits < 2048 )); then
+  fail "Rejected: RSA key is only $bits bits. Use at least 2048 (4096 recommended)."
+fi
+
+line=$(grep -m1 -v '^[[:space:]]*$' "$keyfile")
+if sudo grep -qxF "$line" /etc/ssh/authorized_keys/acme; then
+  echo "ℹ️  That key is already registered for '$user'."
+  exit 0
+fi
+echo "$line" | sudo tee -a /etc/ssh/authorized_keys/acme >/dev/null
+echo "✅ Registered a $bits-bit RSA public key for SFTP user '$user'."

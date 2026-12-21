@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Unlocks the assessment materials with the password your interviewer gives you.
+set -uo pipefail
+
+ws="${CODESPACE_VSCODE_FOLDER:-}"
+[[ -n "$ws" && -f "$ws/assessment.bundle" ]] || ws=$(dirname "$(ls /workspaces/*/assessment.bundle 2>/dev/null | head -1)")
+bundle="$ws/assessment.bundle"
+[[ -f "$bundle" ]] || { echo "❌ Couldn't find assessment.bundle. Ask your interviewer for help."; exit 1; }
+
+dest="$ws/assessment"
+if [[ -d "$dest" ]]; then
+  echo "ℹ️  The assessment is already unlocked: see the 'assessment' folder."
+  exit 0
+fi
+
+read -r -s -p "Password from your interviewer: " pw; echo
+tmp=$(mktemp -d)
+if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$bundle" -pass fd:3 3<<<"$pw" 2>/dev/null \
+     | tar -xz -C "$tmp" 2>/dev/null; then
+  rm -rf "$tmp"; echo "❌ That password didn't work. Check with your interviewer."; exit 1
+fi
+
+# Client files go onto the SFTP server, not into your workspace
+sudo cp "$tmp"/sftp_inbound/* /srv/sftp/acme/inbound/
+sudo chown acme:sftpdata /srv/sftp/acme/inbound/*
+sudo chmod 664 /srv/sftp/acme/inbound/*
+
+# Your own Wellthy SFTP login (like the credential you'd get on day one)
+sudo cp "$tmp"/your_sftp_login/wellthy_ops.pub /etc/ssh/authorized_keys/wellthy-ops
+sudo chmod 644 /etc/ssh/authorized_keys/wellthy-ops
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+install -m 600 "$tmp"/your_sftp_login/wellthy_ops ~/.ssh/wellthy_ops
+
+mkdir -p "$dest"
+cp -r "$tmp"/TICKETS.md "$tmp"/Wellthy_SFTP_Eligibility_File_Guide.md "$tmp"/FINDINGS.md \
+      "$tmp"/from_acme "$tmp"/for_finance "$dest"/
+rm -rf "$tmp"
+
+echo "✅ Unlocked. Open assessment/TICKETS.md to get started."
+command -v code >/dev/null && code "$dest/TICKETS.md" 2>/dev/null || true
