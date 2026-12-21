@@ -22,6 +22,6 @@ You don't need to install anything, and you don't need any prior experience with
    start-assessment
    ```
 
-3. Enter the password your interviewer gives you, then open `assessment/TICKETS.md`.
+3. Enter the password your interviewer gives you, then open `assessment/TASKS.md`.
 
 Please share your **entire screen** so your interviewer can see both this workspace and your AI assistant.

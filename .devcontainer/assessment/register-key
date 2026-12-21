@@ -8,7 +8,7 @@ fail() { echo "❌ $*" >&2; exit 1; }
 [[ $# -eq 2 ]] || fail "Usage: register-key <sftp-username> <path-to-public-key>"
 user="$1"; keyfile="$2"
 
-[[ "$user" == "acme" ]] || fail "Unknown SFTP user '$user'. Check the ticket for the right username."
+[[ "$user" == "acme" ]] || fail "Unknown SFTP user '$user'. Check the task for the right username."
 [[ -f "$keyfile" ]] || fail "File not found: $keyfile"
 
 if grep -q "PRIVATE KEY" "$keyfile"; then

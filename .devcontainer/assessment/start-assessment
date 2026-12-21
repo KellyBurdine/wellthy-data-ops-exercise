@@ -29,9 +29,9 @@ sudo chmod 664 /srv/sftp/acme/inbound/*
 ln -sfn /srv/sftp "$ws/sftp-bucket"
 
 mkdir -p "$dest"
-cp -r "$tmp"/TICKETS.md "$tmp"/Wellthy_SFTP_Eligibility_File_Guide.md "$tmp"/FINDINGS.md \
+cp -r "$tmp"/TASKS.md "$tmp"/Wellthy_SFTP_Eligibility_File_Guide.md "$tmp"/FINDINGS.md \
       "$tmp"/from_acme "$tmp"/for_finance "$dest"/
 rm -rf "$tmp"
 
-echo "✅ Unlocked. Open assessment/TICKETS.md to get started."
-command -v code >/dev/null && code "$dest/TICKETS.md" 2>/dev/null || true
+echo "✅ Unlocked. Open assessment/TASKS.md to get started."
+command -v code >/dev/null && code "$dest/TASKS.md" 2>/dev/null || true
